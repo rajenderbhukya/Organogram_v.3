@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Employee Organogram Mapping</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#1c2b36;--mute:#5f6f7b;--line:#cfd9e0;--brand:#0072BC;--brand-d:#005a95;--brand-l:#e6f2fa;--bad:#b3261e;--bad-l:#fdecea;--ok:#1b7a43;--ok-l:#e3f4ea;--side:#f3f7fa;color-scheme:light}
+*{box-sizing:border-box}
+html{height:100%}body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:14px/1.5 "IBM Plex Sans","Segoe UI",system-ui,Arial,sans-serif;padding-bottom:env(safe-area-inset-bottom,0)}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:30;background:var(--brand);color:#fff;padding-top:env(safe-area-inset-top,0)}
+.in{max-width:1180px;margin:0 auto;padding:8px clamp(16px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.in h1{margin:0;font-size:17px;line-height:1.25;font-weight:600}.in p{margin:0;opacity:.92;font-size:12px;line-height:1.3}
+main{max-width:1180px;margin:0 auto;padding:26px clamp(16px,3vw,32px) 60px}
+h2{margin:0 0 4px;font-size:18px;font-weight:600;color:var(--brand)}
+.hint{color:var(--mute);font-size:12.5px;margin:0 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-top:4px solid var(--brand);border-radius:6px;padding:14px 16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px}
+label.l{display:block;font-weight:600;font-size:12px;margin-bottom:3px}label.l i{color:var(--bad);font-style:normal}
+input,select{width:100%;height:34px;padding:4px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
+select:disabled{background:var(--side);color:var(--mute);cursor:not-allowed}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--brand);background:#fff;color:var(--brand);padding:8px 16px;border-radius:6px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--brand-l)}.btn.p{background:var(--brand);color:#fff}.btn.p:hover{background:var(--brand-d)}.btn.sm{padding:3px 11px;font-size:12.5px}
+/* hierarchy chain */
+.chain{display:flex;gap:0;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
+.nd{flex:1 0 150px;min-width:150px;position:relative;padding:10px 12px;border:1.5px solid var(--brand);border-radius:8px;background:var(--brand-l);margin-right:26px}
+.nd:last-child{margin-right:0}
+.nd:not(:last-child)::after{content:"";position:absolute;right:-26px;top:50%;width:26px;height:2px;background:var(--brand)}
+.nd:not(:last-child)::before{content:"";position:absolute;right:-27px;top:calc(50% - 4px);border:5px solid transparent;border-left:7px solid var(--brand);border-right:0;z-index:1}
+.nd b{display:block;font-size:12px;color:var(--brand-d)}
+.nd span{display:block;font-weight:600;font-size:13px;line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
+.nd small{display:block;color:var(--mute);font-size:11.5px;margin-top:2px}
+.nd.wait{border:1.5px dashed var(--line);background:var(--side)}.nd.wait::after{background:var(--line)}.nd.wait::before{border-left-color:var(--line)}
+.nd.wait span{color:var(--mute);font-weight:400}
+.nd.vac{border-color:var(--bad);background:var(--bad-l)}.nd.vac b{color:var(--bad)}.nd.vac span{color:var(--bad)}
+.nd.vac::after{background:var(--bad)}.nd.vac::before{border-left-color:var(--bad)}
+/* team */
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.bar input{max-width:260px}.bar .sp{flex:1}
+.pill{display:inline-flex;gap:5px;align-items:center;border-radius:14px;padding:2px 11px;font-size:12.5px;font-weight:600;background:var(--brand-l);color:var(--brand-d)}
+.pill.ok{background:var(--ok-l);color:var(--ok)}.pill.bd{background:var(--bad-l);color:var(--bad)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th{background:var(--side);text-align:left;font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid #e6edf2;vertical-align:top}
+tr.g td{background:var(--brand-l);font-weight:600;color:var(--brand-d);border-bottom:1px solid #b9d9ee}
+tr.g.d td{background:var(--side);color:var(--ink)}
+.vt{color:var(--bad);font-weight:600}
+.role{display:inline-block;padding:0 8px;border-radius:999px;background:var(--side);border:1px solid var(--line);font-size:11.5px;font-weight:600}
+.role.am{background:var(--brand);border-color:var(--brand);color:#fff}
+.tg{display:inline-block;margin:0 4px 3px 0;padding:0 8px;border-radius:999px;border:1px solid #b9d9ee;background:#fff;color:var(--brand-d);font-size:12px;font-weight:600}
+.tg.pr{background:var(--brand);border-color:var(--brand);color:#fff}
+.nm{color:var(--mute);font-size:12.5px}
+.rem{display:block;color:var(--mute);font-size:11.5px}
+.empty-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:40px 20px;color:var(--mute);text-align:center}.empty-card b{color:var(--ink);font-size:15px}
+/* dialog */
+select{appearance:none;-webkit-appearance:none;padding-right:30px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f6f7b' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 10px center/14px no-repeat}
+select:disabled{background-color:var(--side)}
+dialog{border:0;border-radius:14px;padding:0;width:min(660px,calc(100vw - 24px));max-height:calc(100vh - 24px);color:var(--ink);box-shadow:0 24px 60px rgba(15,42,61,.3);overflow:hidden}
+dialog[open]{display:block}
+dialog::backdrop{background:rgba(15,42,61,.5)}
+dialog form{display:flex;flex-direction:column;max-height:calc(100vh - 24px)}
+dialog input,dialog select{height:38px}
+.dh{display:flex;gap:14px;align-items:center;padding:18px 20px;background:var(--brand-l);border-bottom:1px solid #b9d9ee}
+.av{flex:none;width:46px;height:46px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:600;font-size:16px}
+.av.v{background:var(--bad)}
+.di{flex:1;min-width:0}.di h3{margin:0;font-size:18px;font-weight:600;overflow-wrap:anywhere}
+.dm{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:5px;font-size:12.5px;color:var(--mute)}
+.dm .role{background:#fff}
+.dx{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:#fff;font-size:20px;cursor:pointer;color:var(--mute);line-height:1}
+.dx:hover{background:var(--line);color:var(--ink)}
+.db{padding:6px 20px 4px;overflow:auto}
+.ds{padding:14px 0;border-bottom:1px solid #e6edf2}.ds:last-child{border-bottom:0}
+.ds h4{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--brand-d)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}.c2{grid-column:1/-1}
+.lh{display:flex;justify-content:space-between;align-items:center;margin:12px 0 5px}.lh .l{margin:0}
+.lk{border:0;background:none;color:var(--brand);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:0}.lk:hover{text-decoration:underline}
+.chips{display:flex;flex-wrap:wrap;gap:8px;max-height:150px;overflow:auto;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--side)}
+.chip{position:relative}
+.chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px;font-weight:500}
+.chip:hover span{border-color:var(--brand)}
+.chip input:checked+span{background:var(--brand-l);border-color:var(--brand);color:var(--brand-d);font-weight:600}
+.chip input:checked+span::before{content:"\2713"}
+.chip input:focus-visible+span{outline:2px solid var(--brand);outline-offset:1px}
+.df{display:flex;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid var(--line);background:#fff}
+.sum{flex:1;min-width:0;font-size:12.5px;color:var(--mute)}.sum b{color:var(--ink)}
+.ferr{color:var(--bad);font-size:11.5px;font-weight:600;margin-top:3px}
+.err input,.err select,.err .chips{border-color:var(--bad);background-color:#fff6f5}
+#toast{position:fixed;right:20px;top:calc(60px + env(safe-area-inset-top,0));max-width:min(380px,calc(100vw - 40px));background:#fff4d6;color:#6b4500;border-left:5px solid #e69a00;padding:10px 14px;border-radius:6px;box-shadow:0 8px 24px rgba(15,42,61,.18);font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:90}
+#toast.on{opacity:1}#toast.ok{background:var(--ok-l);color:#145c33;border-left-color:var(--ok)}
+@media(max-width:760px){.grid,.g2{grid-template-columns:1fr}.sum{display:none}.df{justify-content:flex-end}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><h1>Employee Organogram Mapping</h1><p>Sales HQ mapping by reporting hierarchy</p></div>
+</div></header>
+<main>
+  <div class="card">
+    <h2>Select reporting line</h2>
+    <p class="hint">Choose the division, then the Zonal / Sales Manager, then the Regional Manager to load that RM's team.</p>
+    <div class="grid">
+      <div><label class="l" for="selDiv">Division <i>*</i></label><select id="selDiv"></select></div>
+      <div><label class="l" for="selZm">Zonal / Sales Manager <i>*</i></label><select id="selZm" disabled></select></div>
+      <div><label class="l" for="selRm">Regional Manager (RM) <i>*</i></label><select id="selRm" disabled></select></div>
+    </div>
+  </div>
+
+  <div class="card" id="chainCard" hidden>
+    <h2>Reporting hierarchy</h2>
+    <p class="hint">Top to bottom: VP → DGM → SM / ZM → RM → AM → TM / PTM. When a level is vacant, the team reports to the next filled level above it.</p>
+    <div class="chain" id="chain"></div>
+  </div>
+
+  <div class="card empty-card" id="empty"><b>No team loaded</b><span>Select a division, a manager and an RM to see the team and map Sales HQs.</span></div>
+
+  <div class="card" id="teamCard" hidden>
+    <h2 id="teamT">Team</h2>
+    <p class="hint">Click <b>Map HQ</b> on any row to set the Sales state, Sales office, one Primary Sales HQ and any Secondary Sales HQs.</p>
+    <div class="bar">
+      <span class="pill" id="pTotal"></span><span class="pill bd" id="pVac"></span><span class="pill ok" id="pMap"></span>
+      <span class="sp"></span>
+      <input id="q" type="search" placeholder="Search code, name or HQ" aria-label="Search team">
+      <button class="btn sm" id="bulk" type="button">Set Primary HQ = current H.Q. for pending</button>
+      <button class="btn sm p" id="exp" type="button">Export CSV</button>
+    </div>
+    <div class="tw"><table><thead><tr><th>Code</th><th>Name</th><th>Role</th><th>Current H.Q.</th><th>Reports to</th><th>Sales HQ</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+  </div>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="f" novalidate>
+  <div class="dh"><div class="av" id="dAv"></div><div class="di"><h3 id="dT"></h3><div class="dm" id="dM"></div></div><button type="button" class="dx" id="dX" aria-label="Close">&times;</button></div>
+  <div class="db">
+    <section class="ds"><h4>Sales location</h4><div class="g2">
+      <div><label class="l" for="mState">Sales state <i>*</i></label><select id="mState"></select></div>
+      <div><label class="l" for="mOff">Sales office <i>*</i></label><select id="mOff"></select></div>
+    </div></section>
+    <section class="ds"><h4>Sales HQ</h4>
+      <div id="wPrim"><label class="l" for="mPrim">Primary Sales HQ <i>*</i> <span class="nm">(only 1)</span></label><select id="mPrim"></select></div>
+      <div id="wSec"><div class="lh"><label class="l">Secondary Sales HQ <span class="nm">(optional, tap to select)</span></label><button type="button" class="lk" id="secClr">Clear</button></div><div class="chips" id="mSec"></div></div>
+    </section>
+    <section class="ds"><h4>Effective details</h4><div class="g2">
+      <div id="wFrom"><label class="l" for="mFrom">Effective from <i>*</i></label><input id="mFrom" type="date"></div>
+      <div id="wWhy"><label class="l" for="mWhy">Reason / remarks <i>*</i></label><input id="mWhy" placeholder="Reason for this mapping"></div>
+    </div></section>
+  </div>
+  <div class="df"><div class="sum" id="dSum"></div><button type="button" class="btn" id="dC">Cancel</button><button type="submit" class="btn p" id="dSave">Save mapping</button></div>
+</form></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+const DATA={"leaders":[{"code":"","name":"Vacant","desg":"V-VP_SLS","hq":"MUMBAI","region":"HEALION - MUMBAI","remarks":"Vacant Oct 2026","vac":true},{"code":"210167","name":"SANJAY PARASNATH SHUKLA","desg":"DGM-SLS","hq":"MUMBAI","region":"HEALION - MUMBAI","remarks":"","vac":false},{"code":"210168","name":"RATHOD FAIZALMOHMED FIROJMOHMED","desg":"SM","hq":"MUMBAI","region":"HEALION - MUMBAI","remarks":"","vac":false},{"code":"210396","name":"ANUP GULATI","desg":"ZM","hq":"DELHI","region":"HEALION - DELHI + JKPH","remarks":"DEL+JKPH","vac":false},{"code":"","name":"Vacant","desg":"V-DM","hq":"DELHI","region":"HEALION - DELHI + JKPH","remarks":"Vacant-April 2026","vac":true},{"code":"210209","name":"SUJEET KUMAR KHARE","desg":"SR ZM","hq":"LUCKNOW","region":"HEALION - UP","remarks":"UP+BH+JH+AS+OR","vac":false},{"code":"","name":"Vacant","desg":"V-SM","hq":"CHENNAI","region":"HEALION - TAMIL NADU","remarks":"","vac":true},{"code":"","name":"Vacant","desg":"V-DM","hq":"VIJAYAWADA","region":"HEALION - HYDERABAD","remarks":"Vacant Oct 2026","vac":true},{"code":"209527","name":"ROHAN ULLHAS RAYKAR","desg":"DM","hq":"BANGALORE","region":"HEALION - BANGALORE","remarks":"Prom RM-DM July 2025","vac":false}],"rms":[{"id":1,"name":"SHASHIKANT SURESH KOLI","hq":"MUMBAI","region":"HEALION - MUMBAI","state":"HEALION - MUMBAI","zm":"RATHOD FAIZALMOHMED FIROJMOHMED","code":"210211","remarks":"","vac":false},{"id":2,"name":"NILESH NANDKUMAR KADAM","hq":"PUNE","region":"HEALION - ROM","state":"HEALION - ROM","zm":"RATHOD FAIZALMOHMED FIROJMOHMED","code":"209803","remarks":"","vac":false},{"id":3,"name":"Vacant","hq":"NAGPUR","region":"HEALION - ROM","state":"HEALION - ROM","zm":"RATHOD FAIZALMOHMED FIROJMOHMED","code":null,"remarks":"Vacant Oct 2026","vac":true},{"id":4,"name":"SISARA GUNABHAI BHOLABHAI","hq":"AHMEDABAD","region":"HEALION - GUJRAT","state":"HEALION - GUJRAT","zm":"RATHOD FAIZALMOHMED FIROJMOHMED","code":"209875","remarks":"","vac":false},{"id":5,"name":"Vacant","hq":"DELHI","region":"HEALION - DELHI + JKPH","state":"HEALION - DELHI + JKPH","zm":"ANUP GULATI","code":null,"remarks":"Vacant-Oct 2026","vac":true},{"id":6,"name":"No RM (direct to Anup Gulati)","hq":"CHANDIGARH","region":"HEALION - DELHI + JKPH","state":"HEALION - DELHI + JKPH","zm":"ANUP GULATI","code":null,"remarks":"","vac":true},{"id":7,"name":"MOHIT PANDEY","hq":"LUCKNOW","region":"HEALION - UP","state":"HEALION - UP","zm":"VACANT","code":"208954","remarks":"Prom TM-AM Mar24 / RM Sept 2026","vac":false},{"id":8,"name":"DEEPAK KUMAR DUBEY","hq":"MEERUT","region":"HEALION - UP","state":"HEALION - UP","zm":"VACANT","code":"208532","remarks":"Prom AM-RM Nov 2022…Trf Frm Lucknow Feb 2026","vac":false},{"id":9,"name":"PANKAJ KUMAR SHUKLA","hq":"","region":"HEALION - UP","state":"HEALION - UP","zm":"VACANT","code":null,"remarks":"","vac":false},{"id":10,"name":"Vacant","hq":"KOLKATA","region":"HEALION - WEST BENGAL","state":"HEALION - EAST","zm":"VACANT","code":null,"remarks":"Vacant-Oct 2026","vac":true},{"id":11,"name":"No RM (direct to Sujeet Kumar Khare)","hq":"BHUBANESHWAR","region":"HEALION - ORISSA","state":"HEALION - EAST","zm":"SUJEET KUMAR KHARE","code":null,"remarks":"","vac":true},{"id":12,"name":"RAJIV RANJAN","hq":"PATNA","region":"HEALION - BIHAR","state":"HEALION - EAST","zm":"SUJEET KUMAR KHARE","code":"210596","remarks":"","vac":false},{"id":13,"name":"Vacant","hq":"CHENNAI","region":"HEALION - TAMIL NADU","state":"HEALION - TAMIL NADU","zm":"RATHOD FAIZALMOHMED FIROJMOHMED","code":null,"remarks":"Vacant Aug 2026","vac":true},{"id":14,"name":"DEVASOTH ROOP SINGH","hq":"HYDERABAD","region":"HEALION - HYDERABAD","state":"HEALION - TELANGANA","zm":"VACANT","code":"210630","remarks":"","vac":false},{"id":15,"name":"No RM (direct to Rohan Ullhas Raykar)","hq":"BANGALORE","region":"HEALION - BANGALORE","state":"HEALION - KARNATAKA","zm":"ROHAN ULLHAS RAYKAR","code":null,"remarks":"","vac":true},{"id":16,"name":"NAVANEETHAN R","hq":"COCHIN","region":"HEALION - COCHIN","state":"HEALION - KERALA","zm":"ROHAN ULLHAS RAYKAR","code":"210595","remarks":"","vac":false}],"emps":[{"rm":1,"code":"210421","name":"MOHIT VILAS TUPONE","desg":"TM","hq":"MUMBAI-NAVI MUMBAI","doj":"2026-06-08","remarks":"Rejoin","state":"HEALION - MUMBAI","region":"HEALION - MUMBAI","am":"","isAM":false,"vac":false,"amKey":""},{"rm":1,"code":"209588","name":"OMPRAKASH JETHOORAM YADAV","desg":"AM","hq":"MUMBAI","doj":"2024-09-09","remarks":"Prom TM-AM Jan 2026","state":"HEALION - MUMBAI","region":"HEALION - MUMBAI","am":"","isAM":true,"vac":false,"amKey":"","myKey":"209588"},{"rm":1,"code":"210473","name":"ABHISHEK KUMAR TIWARI","desg":"PTM","hq":"MUMBAI-BYCULLA","doj":"2026-06-15","remarks":"Rejoin","state":"HEALION - MUMBAI","region":"HEALION - MUMBAI","am":"OMPRAKASH JETHOORAM YADAV","isAM":false,"vac":false,"amKey":"209588"},{"rm":1,"code":"210215","name":"SUNNY SHASHIKANT YADAV","desg":"TM","hq":"ANDHERI","doj":"2026-02-07","remarks":"","state":"HEALION - MUMBAI","region":"HEALION - MUMBAI","am":"OMPRAKASH JETHOORAM YADAV","isAM":false,"vac":false,"amKey":"209588"},{"rm":1,"code":"","name":"Vacant","desg":"Vacant","hq":"MUMBAI-DADAR","doj":"","remarks":"Vacant Sept 2026","state":"HEALION - MUMBAI","region":"HEALION - MUMBAI","am":"OMPRAKASH JETHOORAM YADAV","isAM":false,"vac":true,"amKey":"209588"},{"rm":1,"code":"210583","name":"SHIV KUMAR YADAV","desg":"PTM","hq":"MUMBAI-GHATKOPAR","doj":"2026-08-24","remarks":"","state":"HEALION - MUMBAI","region":"HEALION - MUMBAI","am":"OMPRAKASH JETHOORAM YADAV","isAM":false,"vac":false,"amKey":"209588"},{"rm":1,"code":"210212","name":"AJAY KUMAR PANDEY","desg":"AM","hq":"MUMBAI","doj":"2026-02-06","remarks":"","state":"HEALION - MUMBAI","region":"HEALION - MUMBAI","am":"","isAM":true,"vac":false,"amKey":"","myKey":"210212"},{"rm":1,"code":"210024","name":"MS.KANCHAN CHOGALAL CHOUDHARI","desg":"TM","hq":"MUMBAI-MIRA ROAD","doj":"2025-10-06","remarks":"","state":"HEALION - MUMBAI","region":"HEALION - MUMBAI","am":"AJAY KUMAR PANDEY","isAM":false,"vac":false,"amKey":"210212"},{"rm":1,"code":"209831","name":"NIHAL NITYANAND DUBEY","desg":"TM","hq":"THANE","doj":"2025-06-09","remarks":"","state":"HEALION - MUMBAI","region":"HEALION - MUMBAI","am":"AJAY KUMAR PANDEY","isAM":false,"vac":false,"amKey":"210212"},{"rm":1,"code":"210602","name":"CHANDAN YADAV","desg":"PTM","hq":"MUMBAI-BORIVALI","doj":"2026-09-28","remarks":"","state":"HEALION - MUMBAI","region":"HEALION - MUMBAI","am":"AJAY KUMAR PANDEY","isAM":false,"vac":false,"amKey":"210212"},{"rm":1,"code":"209976","name":"ANIKET ANAND WADYEKAR","desg":"TM","hq":"MUMBAI-KALYAN","doj":"2025-09-08","remarks":"","state":"HEALION - MUMBAI","region":"HEALION - MUMBAI","am":"AJAY KUMAR PANDEY","isAM":false,"vac":false,"amKey":"210212"},{"rm":2,"code":"209943","name":"GAJANAN RAJU DESHMUKH","desg":"AM","hq":"PUNE","doj":"2025-08-04","remarks":"","state":"HEALION - ROM","region":"HEALION - ROM","am":"","isAM":true,"vac":false,"amKey":"","myKey":"209943"},{"rm":2,"code":"210631","name":"MACHINDRA AJINATH SANAP","desg":"PTM","hq":"PUNE 1","doj":"2026-10-15","remarks":"","state":"HEALION - ROM","region":"HEALION - ROM","am":"GAJANAN RAJU DESHMUKH","isAM":false,"vac":false,"amKey":"209943"},{"rm":2,"code":"209723","name":"CHANDRAKANT DHONDIBA WANKHEDE","desg":"TM","hq":"PUNE 2","doj":"2025-02-10","remarks":"","state":"HEALION - ROM","region":"HEALION - ROM","am":"GAJANAN RAJU DESHMUKH","isAM":false,"vac":false,"amKey":"209943"},{"rm":2,"code":"","name":"Vacant","desg":"Vacant","hq":"PUNE 3","doj":"","remarks":"Vacant Oct 2026","state":"HEALION - ROM","region":"HEALION - ROM","am":"GAJANAN RAJU DESHMUKH","isAM":false,"vac":true,"amKey":"209943"},{"rm":2,"code":"210397","name":"JUBERAHAMAD BASHIR BARGIR","desg":"PTM","hq":"KOLHAPUR","doj":"2026-05-12","remarks":"","state":"HEALION - ROM","region":"HEALION - ROM","am":"GAJANAN RAJU DESHMUKH","isAM":false,"vac":false,"amKey":"209943"},{"rm":2,"code":"210266","name":"AKASH ATMARAM SHINDE","desg":"PTM","hq":"SANGLI","doj":"2026-03-09","remarks":"Stp Active Oct2026","state":"HEALION - ROM","region":"HEALION - ROM","am":"GAJANAN RAJU DESHMUKH","isAM":false,"vac":false,"amKey":"209943"},{"rm":2,"code":"210103","name":"CHETAN ASHOKKUMAR JAIN","desg":"AM","hq":"NASHIK","doj":"2025-12-08","remarks":"","state":"HEALION - ROM","region":"HEALION - ROM","am":"","isAM":true,"vac":false,"amKey":"","myKey":"210103"},{"rm":2,"code":"209880","name":"DHIRAJ RAJENDRA KAKLIJ","desg":"TM","hq":"NASHIK+MALEGAON","doj":"2025-07-07","remarks":"","state":"HEALION - ROM","region":"HEALION - ROM","am":"CHETAN ASHOKKUMAR JAIN","isAM":false,"vac":false,"amKey":"210103"},{"rm":2,"code":"209154","name":"SHUBHAM DATTU JADHAV","desg":"TM","hq":"JALGAON","doj":"2023-07-03","remarks":"","state":"HEALION - ROM","region":"HEALION - ROM","am":"CHETAN ASHOKKUMAR JAIN","isAM":false,"vac":false,"amKey":"210103"},{"rm":2,"code":"","name":"Vacant","desg":"Vacant","hq":"CH SAMBHAJI NAGAR","doj":"","remarks":"Vacant Oct 2026","state":"HEALION - ROM","region":"HEALION - ROM","am":"CHETAN ASHOKKUMAR JAIN","isAM":false,"vac":true,"amKey":"210103"},{"rm":2,"code":"210402","name":"MOHAMMADAHTESHAM SARFRAJ PATHAN","desg":"PTM","hq":"AHILYANAGAR","doj":"2026-05-12","remarks":"","state":"HEALION - ROM","region":"HEALION - ROM","am":"CHETAN ASHOKKUMAR JAIN","isAM":false,"vac":false,"amKey":"210103"},{"rm":3,"code":"209878","name":"PANKAJ ARVIND KUNWAR","desg":"AM","hq":"NAGPUR","doj":"2025-07-08","remarks":"","state":"HEALION - ROM","region":"HEALION - ROM","am":"","isAM":true,"vac":false,"amKey":"","myKey":"209878"},{"rm":3,"code":"210471","name":"MOHAMMAD KHALID SHAMIM AKHTAR ANSARI","desg":"PTM","hq":"NAGPUR 1","doj":"2026-06-15","remarks":"Rejoin","state":"HEALION - ROM","region":"HEALION - ROM","am":"PANKAJ ARVIND KUNWAR","isAM":false,"vac":false,"amKey":"209878"},{"rm":3,"code":"210070","name":"GUNESHWAR MADANLAL BILLORE","desg":"TM","hq":"NAGPUR 2","doj":"2025-11-05","remarks":"","state":"HEALION - ROM","region":"HEALION - ROM","am":"PANKAJ ARVIND KUNWAR","isAM":false,"vac":false,"amKey":"209878"},{"rm":3,"code":"209882","name":"SHUBHAM PRAMODRAO RAUT","desg":"TM","hq":"AMRAVATI","doj":"2025-07-07","remarks":"","state":"HEALION - ROM","region":"HEALION - ROM","am":"PANKAJ ARVIND KUNWAR","isAM":false,"vac":false,"amKey":"209878"},{"rm":3,"code":"210470","name":"KAUSHAL KISHOR RAJKUMAR TIWARI","desg":"PTM","hq":"NAGPUR 3","doj":"2026-06-15","remarks":"Rejoin","state":"HEALION - ROM","region":"HEALION - ROM","am":"PANKAJ ARVIND KUNWAR","isAM":false,"vac":false,"amKey":"209878"},{"rm":3,"code":"209877","name":"RAHUL NAMDEO ATKALE","desg":"AM","hq":"SOLAPUR","doj":"2025-07-08","remarks":"","state":"HEALION - ROM","region":"HEALION - ROM","am":"","isAM":true,"vac":false,"amKey":"","myKey":"209877"},{"rm":3,"code":"210267","name":"SANTOSHKUMAR PARSHETTI","desg":"TM","hq":"SOLAPUR","doj":"2026-03-09","remarks":"","state":"HEALION - ROM","region":"HEALION - ROM","am":"RAHUL NAMDEO ATKALE","isAM":false,"vac":false,"amKey":"209877"},{"rm":3,"code":"209747","name":"NAYANE BALAJI GYANOBA","desg":"TM","hq":"LATUR","doj":"2025-03-06","remarks":"","state":"HEALION - ROM","region":"HEALION - ROM","am":"RAHUL NAMDEO ATKALE","isAM":false,"vac":false,"amKey":"209877"},{"rm":3,"code":"209540","name":"AZHAR ALI KHAN ABRAR ALI KHAN","desg":"TM","hq":"NANDED","doj":"2024-08-05","remarks":"Check Case,,,NP…Trf Mumbai 13112026","state":"HEALION - ROM","region":"HEALION - ROM","am":"RAHUL NAMDEO ATKALE","isAM":false,"vac":false,"amKey":"209877"},{"rm":4,"code":"209942","name":"GAJERA JAYDIP","desg":"AM","hq":"SURAT","doj":"2025-08-04","remarks":"","state":"HEALION - GUJRAT","region":"HEALION - GUJRAT","am":"","isAM":true,"vac":false,"amKey":"","myKey":"209942"},{"rm":4,"code":"","name":"Vacant","desg":"Vacant","hq":"SURAT 1","doj":"","remarks":"Vacant Oct 2026","state":"HEALION - GUJRAT","region":"HEALION - GUJRAT","am":"GAJERA JAYDIP","isAM":false,"vac":true,"amKey":"209942"},{"rm":4,"code":"210268","name":"HITESH MADANLAL VAISHNAV","desg":"PTM","hq":"SURAT 2","doj":"2026-03-09","remarks":"Trf From Ahmedabad Oct 2026","state":"HEALION - GUJRAT","region":"HEALION - GUJRAT","am":"GAJERA JAYDIP","isAM":false,"vac":false,"amKey":"209942"},{"rm":4,"code":"","name":"Vacant","desg":"V-AM","hq":"AHMEDABAD","doj":"","remarks":"Vacant-Aug 2025","state":"HEALION - GUJRAT","region":"HEALION - GUJRAT","am":"","isAM":true,"vac":true,"amKey":"","myKey":"V35"},{"rm":4,"code":"","name":"Vacant","desg":"Vacant","hq":"AHMEDABAD 1","doj":"","remarks":"Vacant-June 2026","state":"HEALION - GUJRAT","region":"HEALION - GUJRAT","am":"Vacant","isAM":false,"vac":true,"amKey":"V35"},{"rm":4,"code":"","name":"Vacant","desg":"Vacant","hq":"AHMEDABAD 2","doj":"","remarks":"Vacant Sept 2026","state":"HEALION - GUJRAT","region":"HEALION - GUJRAT","am":"Vacant","isAM":false,"vac":true,"amKey":"V35"},{"rm":4,"code":"210217","name":"KAPIL KANUPRASAD TRIVEDI","desg":"TM","hq":"AHMEDABAD 3","doj":"2026-02-06","remarks":"","state":"HEALION - GUJRAT","region":"HEALION - GUJRAT","am":"Vacant","isAM":false,"vac":false,"amKey":"V35"},{"rm":4,"code":"209977","name":"RIBADIYA NIKHIL HARSUKHBHAI","desg":"PTM","hq":"JUNAGADH","doj":"2025-09-08","remarks":"Prob Ext upto Aug 2026","state":"HEALION - GUJRAT","region":"HEALION - GUJRAT","am":"Vacant","isAM":false,"vac":false,"amKey":"V35"},{"rm":4,"code":"210105","name":"DHAMAL KARTIKKUMAR SHAMJIBHAI","desg":"TM","hq":"RAJKOT","doj":"2025-12-08","remarks":"","state":"HEALION - GUJRAT","region":"HEALION - GUJRAT","am":"Vacant","isAM":false,"vac":false,"amKey":"V35"},{"rm":5,"code":"210214","name":"RISHABH SRIVASTAVA","desg":"AM","hq":"DELHI","doj":"2026-02-09","remarks":"","state":"HEALION - DELHI + JKPH","region":"HEALION - DELHI + JKPH","am":"","isAM":true,"vac":false,"amKey":"","myKey":"210214"},{"rm":5,"code":"209835","name":"SALIM KHAN","desg":"TM","hq":"NORTH DELHI","doj":"2025-06-09","remarks":"","state":"HEALION - DELHI + JKPH","region":"HEALION - DELHI + JKPH","am":"RISHABH SRIVASTAVA","isAM":false,"vac":false,"amKey":"210214"},{"rm":5,"code":"209593","name":"KAUSHAL KISHOR","desg":"TM","hq":"WEST DELHI","doj":"2024-09-13","remarks":"","state":"HEALION - DELHI + JKPH","region":"HEALION - DELHI + JKPH","am":"RISHABH SRIVASTAVA","isAM":false,"vac":false,"amKey":"210214"},{"rm":5,"code":"209594","name":"ANKUR","desg":"TM","hq":"HISSAR","doj":"2024-09-13","remarks":"","state":"HEALION - DELHI + JKPH","region":"HEALION - DELHI + JKPH","am":"RISHABH SRIVASTAVA","isAM":false,"vac":false,"amKey":"210214"},{"rm":5,"code":"","name":"Vacant","desg":"Vacant","hq":"CENTRAL DELHI","doj":"","remarks":"Vacant-Dec 2025","state":"HEALION - DELHI + JKPH","region":"HEALION - DELHI + JKPH","am":"RISHABH SRIVASTAVA","isAM":false,"vac":true,"amKey":"210214"},{"rm":5,"code":"210400","name":"MS.SHABNAM SHAKYA","desg":"PTM","hq":"SOUTH DELHI 1","doj":"2026-05-12","remarks":"","state":"HEALION - DELHI + JKPH","region":"HEALION - DELHI + JKPH","am":"RISHABH SRIVASTAVA","isAM":false,"vac":false,"amKey":"210214"},{"rm":5,"code":"210219","name":"TARUN KUMAR PATHAK","desg":"PTM","hq":"SOUTH DELHI 2","doj":"2026-02-06","remarks":"","state":"HEALION - DELHI + JKPH","region":"HEALION - DELHI + JKPH","am":"RISHABH SRIVASTAVA","isAM":false,"vac":false,"amKey":"210214"},{"rm":5,"code":"210270","name":"SAHIL KHAN","desg":"PTM","hq":"EAST DELHI","doj":"2026-03-09","remarks":"","state":"HEALION - DELHI + JKPH","region":"HEALION - DELHI + JKPH","am":"RISHABH SRIVASTAVA","isAM":false,"vac":false,"amKey":"210214"},{"rm":5,"code":"210497","name":"ANUJ SHUKLA","desg":"PTM","hq":"GURGAON","doj":"2026-07-06","remarks":"","state":"HEALION - DELHI + JKPH","region":"HEALION - DELHI + JKPH","am":"RISHABH SRIVASTAVA","isAM":false,"vac":false,"amKey":"210214"},{"rm":6,"code":"210597","name":"MOTI SHARMA","desg":"AM","hq":"CHANDIGARH","doj":"2026-09-16","remarks":"","state":"HEALION - DELHI + JKPH","region":"HEALION - DELHI + JKPH","am":"","isAM":true,"vac":false,"amKey":"","myKey":"210597"},{"rm":6,"code":"210635","name":"SANDEEP UPADHYAY","desg":"PTM","hq":"CHANDIGARH","doj":"2026-10-05","remarks":"","state":"HEALION - DELHI + JKPH","region":"HEALION - DELHI + JKPH","am":"MOTI SHARMA","isAM":false,"vac":false,"amKey":"210597"},{"rm":6,"code":"209836","name":"PUSHKAR KAUSHIK","desg":"TM","hq":"AMBALA","doj":"2025-06-09","remarks":"","state":"HEALION - DELHI + JKPH","region":"HEALION - DELHI + JKPH","am":"MOTI SHARMA","isAM":false,"vac":false,"amKey":"210597"},{"rm":6,"code":"","name":"Vacant","desg":"Vacant","hq":"LUDHIANA","doj":"","remarks":"Vacant-July 2026","state":"HEALION - DELHI + JKPH","region":"HEALION - DELHI + JKPH","am":"MOTI SHARMA","isAM":false,"vac":true,"amKey":"210597"},{"rm":6,"code":"210218","name":"NISHCHAY THUKRAL","desg":"PTM","hq":"AMRITSAR","doj":"2026-02-06","remarks":"","state":"HEALION - DELHI + JKPH","region":"HEALION - DELHI + JKPH","am":"MOTI SHARMA","isAM":false,"vac":false,"amKey":"210597"},{"rm":6,"code":"210107","name":"AMEET SINGH RAINA","desg":"PTM","hq":"JAMMU","doj":"2025-12-08","remarks":"","state":"HEALION - DELHI + JKPH","region":"HEALION - DELHI + JKPH","am":"MOTI SHARMA","isAM":false,"vac":false,"amKey":"210597"},{"rm":6,"code":"209944","name":"MUZAMIL SHOWKAT MUKHDOOMI","desg":"TM","hq":"SRINAGAR","doj":"2025-08-05","remarks":"","state":"HEALION - DELHI + JKPH","region":"HEALION - DELHI + JKPH","am":"MOTI SHARMA","isAM":false,"vac":false,"amKey":"210597"},{"rm":7,"code":"208540","name":"AKASH ADARSH","desg":"AM","hq":"VARANASI","doj":"2021-08-09","remarks":"Prom TM-AM NOV22..DGM Let..Casul aproch..Apology","state":"HEALION - UP","region":"HEALION - UP","am":"","isAM":true,"vac":false,"amKey":"","myKey":"208540"},{"rm":7,"code":"210582","name":"SHIVAM SINGH","desg":"PTM","hq":"VARANASI 1","doj":"2026-08-26","remarks":"","state":"HEALION - UP","region":"HEALION - UP","am":"AKASH ADARSH","isAM":false,"vac":false,"amKey":"208540"},{"rm":7,"code":"209329","name":"ABHISHEK MISHRA","desg":"TM","hq":"VARANASI 2","doj":"2024-01-08","remarks":"","state":"HEALION - UP","region":"HEALION - UP","am":"AKASH ADARSH","isAM":false,"vac":false,"amKey":"208540"},{"rm":7,"code":"209237","name":"ANISH ALAM","desg":"TM","hq":"GORAKHPUR","doj":"2023-09-14","remarks":"","state":"HEALION - UP","region":"HEALION - UP","am":"AKASH ADARSH","isAM":false,"vac":false,"amKey":"208540"},{"rm":7,"code":"209331","name":"ASHUTOSH KUMAR","desg":"TM","hq":"PRAYAGRAJ","doj":"2024-01-08","remarks":"","state":"HEALION - UP","region":"HEALION - UP","am":"AKASH ADARSH","isAM":false,"vac":false,"amKey":"208540"},{"rm":7,"code":"","name":"Vacant","desg":"V-AM","hq":"LUCKNOW","doj":"","remarks":"Vacant Sept 2026","state":"HEALION - UP","region":"HEALION - UP","am":"","isAM":true,"vac":true,"amKey":"","myKey":"V62"},{"rm":7,"code":"210027","name":"WAHEEDUL HAQ","desg":"TM","hq":"LUCKNOW 1","doj":"2025-10-06","remarks":"","state":"HEALION - UP","region":"HEALION - UP","am":"Vacant","isAM":false,"vac":false,"amKey":"V62"},{"rm":7,"code":"210598","name":"NEERAJ JAISWAL","desg":"PTM","hq":"LUCKNOW 2","doj":"2026-09-16","remarks":"","state":"HEALION - UP","region":"HEALION - UP","am":"Vacant","isAM":false,"vac":false,"amKey":"V62"},{"rm":7,"code":"","name":"Vacant","desg":"Vacant","hq":"LUCKNOW 3","doj":"","remarks":"Vacant Oct 2026","state":"HEALION - UP","region":"HEALION - UP","am":"Vacant","isAM":false,"vac":true,"amKey":"V62"},{"rm":7,"code":"209978","name":"LAVKUSH PANDEY","desg":"TM","hq":"AYODHYA","doj":"2025-09-08","remarks":"","state":"HEALION - UP","region":"HEALION - UP","am":"Vacant","isAM":false,"vac":false,"amKey":"V62"},{"rm":8,"code":"210581","name":"JEVESH TOMAR","desg":"AM","hq":"MEERUT","doj":"2026-08-17","remarks":"REJOIN","state":"HEALION - UP","region":"HEALION - UP","am":"","isAM":true,"vac":false,"amKey":"","myKey":"210581"},{"rm":8,"code":"210601","name":"ANIKET","desg":"PTM","hq":"MEERUT","doj":"2026-09-16","remarks":"","state":"HEALION - UP","region":"HEALION - UP","am":"JEVESH TOMAR","isAM":false,"vac":false,"amKey":"210581"},{"rm":8,"code":"210332","name":"ABHISHEK PRATAP SINGH","desg":"PTM","hq":"GHAZIABAD","doj":"2026-04-06","remarks":"","state":"HEALION - UP","region":"HEALION - UP","am":"JEVESH TOMAR","isAM":false,"vac":false,"amKey":"210581"},{"rm":8,"code":"210331","name":"ABHAY KUMAR","desg":"PTM","hq":"DEHRADUN","doj":"2026-04-06","remarks":"","state":"HEALION - UP","region":"HEALION - UP","am":"JEVESH TOMAR","isAM":false,"vac":false,"amKey":"210581"},{"rm":8,"code":"210634","name":"MOHAMMAD AMIL ABBASI","desg":"PTM","hq":"MORADABAD","doj":"2026-10-05","remarks":"","state":"HEALION - UP","region":"HEALION - UP","am":"JEVESH TOMAR","isAM":false,"vac":false,"amKey":"210581"},{"rm":8,"code":"210264","name":"RAVIKANT YADAV","desg":"AM","hq":"AGRA","doj":"2026-03-10","remarks":"New HQ March 2026","state":"HEALION - UP","region":"HEALION - UP","am":"","isAM":true,"vac":false,"amKey":"","myKey":"210264"},{"rm":8,"code":"210333","name":"PAWAN DATT SHARMA","desg":"PTM","hq":"AGRA","doj":"2026-04-06","remarks":"","state":"HEALION - UP","region":"HEALION - UP","am":"RAVIKANT YADAV","isAM":false,"vac":false,"amKey":"210264"},{"rm":8,"code":"","name":"Vacant","desg":"Vacant","hq":"BAREILLY","doj":"","remarks":"Vacant Sept 2026","state":"HEALION - UP","region":"HEALION - UP","am":"RAVIKANT YADAV","isAM":false,"vac":true,"amKey":"210264"},{"rm":8,"code":"210496","name":"SAURAV CHAUDHARY","desg":"PTM","hq":"ALIGARH","doj":"2026-07-06","remarks":"","state":"HEALION - UP","region":"HEALION - UP","am":"RAVIKANT YADAV","isAM":false,"vac":false,"amKey":"210264"},{"rm":9,"code":"210026","name":"MANAS SINGH","desg":"TM","hq":"KANPUR","doj":"2025-10-06","remarks":"","state":"HEALION - UP","region":"HEALION - UP","am":"RAVIKANT YADAV","isAM":false,"vac":false,"amKey":"210264"},{"rm":10,"code":"","name":"Vacant","desg":"V-AM","hq":"KOLKATA","doj":"","remarks":"Vacant-April 2026","state":"HEALION - EAST","region":"HEALION - WEST BENGAL","am":"","isAM":true,"vac":true,"amKey":"","myKey":"V77"},{"rm":10,"code":"209468","name":"PRIYANATH HALDER","desg":"TM","hq":"KOLKATA","doj":"2024-06-03","remarks":"New HQ June 2024","state":"HEALION - EAST","region":"HEALION - WEST BENGAL","am":"Vacant","isAM":false,"vac":false,"amKey":"V77"},{"rm":10,"code":"","name":"Vacant","desg":"Vacant","hq":"MIDNAPORE","doj":"","remarks":"Vacant-April 2025","state":"HEALION - EAST","region":"HEALION - WEST BENGAL","am":"Vacant","isAM":false,"vac":true,"amKey":"V77"},{"rm":10,"code":"209432","name":"AAKASH GHOSH","desg":"TM","hq":"KOLKATA","doj":"2024-05-07","remarks":"","state":"HEALION - EAST","region":"HEALION - WEST BENGAL","am":"Vacant","isAM":false,"vac":false,"amKey":"V77"},{"rm":10,"code":"209837","name":"TAMAL ROY","desg":"PTM","hq":"HOOGLY","doj":"2025-06-09","remarks":"Prob Ext upto March 2026..Re Ext Sept 2026","state":"HEALION - EAST","region":"HEALION - WEST BENGAL","am":"Vacant","isAM":false,"vac":false,"amKey":"V77"},{"rm":10,"code":"209760","name":"ARIJIT SAHA","desg":"AM","hq":"KOLKATA","doj":"2025-04-07","remarks":"","state":"HEALION - EAST","region":"HEALION - WEST BENGAL","am":"","isAM":true,"vac":false,"amKey":"","myKey":"209760"},{"rm":10,"code":"209981","name":"BIDISHA CHATTERJEE","desg":"PTM","hq":"BURDWAN","doj":"2025-09-08","remarks":"Prob Ext upto Sept 2026","state":"HEALION - EAST","region":"HEALION - WEST BENGAL","am":"ARIJIT SAHA","isAM":false,"vac":false,"amKey":"209760"},{"rm":10,"code":"209543","name":"SUBHAMOY DAS","desg":"TM","hq":"KOLKATA","doj":"2024-08-05","remarks":"New HQ Aug 2024","state":"HEALION - EAST","region":"HEALION - WEST BENGAL","am":"ARIJIT SAHA","isAM":false,"vac":false,"amKey":"209760"},{"rm":10,"code":"209467","name":"SUMAN SAHA","desg":"TM","hq":"KOLKATA","doj":"2024-06-03","remarks":"","state":"HEALION - EAST","region":"HEALION - WEST BENGAL","am":"ARIJIT SAHA","isAM":false,"vac":false,"amKey":"209760"},{"rm":10,"code":"209494","name":"JOYDEEP BHOWMICK","desg":"TM","hq":"KOLKATA","doj":"2024-07-08","remarks":"New HQ July 2024","state":"HEALION - EAST","region":"HEALION - WEST BENGAL","am":"ARIJIT SAHA","isAM":false,"vac":false,"amKey":"209760"},{"rm":11,"code":"209876","name":"SANGRAM KESHARI SAHOO","desg":"AM","hq":"BHUBANESHWAR","doj":"2025-07-07","remarks":"","state":"HEALION - EAST","region":"HEALION - ORISSA","am":"","isAM":true,"vac":false,"amKey":"","myKey":"209876"},{"rm":11,"code":"210637","name":"SUBHAM PRAKASH SAHOO","desg":"PTM","hq":"CUTTACK","doj":"2026-10-19","remarks":"","state":"HEALION - EAST","region":"HEALION - ORISSA","am":"SANGRAM KESHARI SAHOO","isAM":false,"vac":false,"amKey":"209876"},{"rm":11,"code":"209749","name":"ASUTOSH SWAIN","desg":"TM","hq":"BHUBANESHWAR","doj":"2025-03-06","remarks":"","state":"HEALION - EAST","region":"HEALION - ORISSA","am":"SANGRAM KESHARI SAHOO","isAM":false,"vac":false,"amKey":"209876"},{"rm":11,"code":"210636","name":"SURYAKANTA NAYAK","desg":"PTM","hq":"BHUBANESHWAR","doj":"2026-10-19","remarks":"","state":"HEALION - EAST","region":"HEALION - ORISSA","am":"SANGRAM KESHARI SAHOO","isAM":false,"vac":false,"amKey":"209876"},{"rm":12,"code":"","name":"Vacant","desg":"V-AM","hq":"PATNA","doj":"","remarks":"Vacant Aug 2026","state":"HEALION - EAST","region":"HEALION - BIHAR","am":"","isAM":true,"vac":true,"amKey":"","myKey":"V91"},{"rm":12,"code":"210335","name":"PANKAJ KUMAR MISHRA","desg":"PTM","hq":"PATNA","doj":"2026-04-06","remarks":"","state":"HEALION - EAST","region":"HEALION - BIHAR","am":"Vacant","isAM":false,"vac":false,"amKey":"V91"},{"rm":12,"code":"210173","name":"ANAND KUMAR","desg":"PTM","hq":"PATNA","doj":"2026-01-05","remarks":"","state":"HEALION - EAST","region":"HEALION - BIHAR","am":"Vacant","isAM":false,"vac":false,"amKey":"V91"},{"rm":12,"code":"209082","name":"SUSHIL KUMAR","desg":"TM","hq":"MUZAFFARPUR","doj":"2023-04-03","remarks":"","state":"HEALION - EAST","region":"HEALION - BIHAR","am":"Vacant","isAM":false,"vac":false,"amKey":"V91"},{"rm":12,"code":"209382","name":"MONU KUMAR THAKUR","desg":"TM","hq":"BHAGALPUR","doj":"2024-03-05","remarks":"","state":"HEALION - EAST","region":"HEALION - BIHAR","am":"Vacant","isAM":false,"vac":false,"amKey":"V91"},{"rm":12,"code":"209381","name":"VIKASH KUMAR","desg":"TM","hq":"PURNEA","doj":"2024-03-05","remarks":"New HQ March 2024","state":"HEALION - EAST","region":"HEALION - BIHAR","am":"Vacant","isAM":false,"vac":false,"amKey":"V91"},{"rm":13,"code":"209459","name":"VENKATESAN","desg":"AM","hq":"CHENNAI","doj":"2024-06-03","remarks":"New HQ June 2024","state":"HEALION - TAMIL NADU","region":"HEALION - TAMIL NADU","am":"","isAM":true,"vac":false,"amKey":"","myKey":"209459"},{"rm":13,"code":"210599","name":"SENTHAMILVALAVAN R","desg":"PTM","hq":"CHENNAI","doj":"2026-09-16","remarks":"","state":"HEALION - TAMIL NADU","region":"HEALION - TAMIL NADU","am":"VENKATESAN","isAM":false,"vac":false,"amKey":"209459"},{"rm":13,"code":"","name":"Vacant","desg":"Vacant","hq":"CHENNAI","doj":"","remarks":"Vacant-Aug 2025","state":"HEALION - TAMIL NADU","region":"HEALION - TAMIL NADU","am":"VENKATESAN","isAM":false,"vac":true,"amKey":"209459"},{"rm":13,"code":"","name":"Vacant","desg":"Vacant","hq":"CHENNAI","doj":"","remarks":"Vacant-Aug 2025","state":"HEALION - TAMIL NADU","region":"HEALION - TAMIL NADU","am":"VENKATESAN","isAM":false,"vac":true,"amKey":"209459"},{"rm":13,"code":"210336","name":"DURAISAMY DHARMALINGAM","desg":"PTM","hq":"SALEM","doj":"2026-04-06","remarks":"","state":"HEALION - TAMIL NADU","region":"HEALION - TAMIL NADU","am":"VENKATESAN","isAM":false,"vac":false,"amKey":"209459"},{"rm":13,"code":"209460","name":"PRAVEEN KUMAR GANESHBABU","desg":"AM","hq":"MADURAI","doj":"2024-06-03","remarks":"New HQ June 2024","state":"HEALION - TAMIL NADU","region":"HEALION - TAMIL NADU","am":"","isAM":true,"vac":false,"amKey":"","myKey":"209460"},{"rm":13,"code":"","name":"Vacant","desg":"Vacant","hq":"THIRUNELVELI","doj":"","remarks":"Vacant-May 2026","state":"HEALION - TAMIL NADU","region":"HEALION - TAMIL NADU","am":"PRAVEEN KUMAR GANESHBABU","isAM":false,"vac":true,"amKey":"209460"},{"rm":13,"code":"210221","name":"VIVEK SINGARAJ","desg":"PTM","hq":"MADURAI","doj":"2026-02-06","remarks":"","state":"HEALION - TAMIL NADU","region":"HEALION - TAMIL NADU","am":"PRAVEEN KUMAR GANESHBABU","isAM":false,"vac":false,"amKey":"209460"},{"rm":13,"code":"209464","name":"MOHAMMED MUQTHAR T K","desg":"TM","hq":"TRICHY","doj":"2024-06-06","remarks":"","state":"HEALION - TAMIL NADU","region":"HEALION - TAMIL NADU","am":"PRAVEEN KUMAR GANESHBABU","isAM":false,"vac":false,"amKey":"209460"},{"rm":13,"code":"","name":"Vacant","desg":"Vacant","hq":"COIMBATORE","doj":"","remarks":"Vacant Oct 2026","state":"HEALION - TAMIL NADU","region":"HEALION - TAMIL NADU","am":"PRAVEEN KUMAR GANESHBABU","isAM":false,"vac":true,"amKey":"209460"},{"rm":14,"code":"210169","name":"KANDUKURI PRASHANTH","desg":"PTM","hq":"HYDERABAD","doj":"2026-01-05","remarks":"Medicl Lev June2026…Resume","state":"HEALION - TELANGANA","region":"HEALION - HYDERABAD","am":"","isAM":false,"vac":false,"amKey":""},{"rm":14,"code":"","name":"Vacant","desg":"Vacant","hq":"HYDERABAD","doj":"","remarks":"Vacant-Oct 2026","state":"HEALION - TELANGANA","region":"HEALION - HYDERABAD","am":"","isAM":false,"vac":true,"amKey":""},{"rm":14,"code":"","name":"Vacant","desg":"Vacant","hq":"HYDERABAD","doj":"","remarks":"Vacant Oct 2026","state":"HEALION - TELANGANA","region":"HEALION - HYDERABAD","am":"","isAM":false,"vac":true,"amKey":""},{"rm":14,"code":"210340","name":"GODE SURAJ","desg":"PTM","hq":"HYDERABAD","doj":"2026-04-06","remarks":"","state":"HEALION - TELANGANA","region":"HEALION - HYDERABAD","am":"","isAM":false,"vac":false,"amKey":""},{"rm":14,"code":"","name":"Vacant","desg":"Vacant","hq":"HYDERABAD","doj":"","remarks":"Vacant-June 2026","state":"HEALION - TELANGANA","region":"HEALION - HYDERABAD","am":"","isAM":false,"vac":true,"amKey":""},{"rm":14,"code":"208904","name":"BOLLAVENI ANIL KUMAR","desg":"TM","hq":"KARIMNAGAR","doj":"2022-09-19","remarks":"","state":"HEALION - TELANGANA","region":"HEALION - HYDERABAD","am":"","isAM":false,"vac":false,"amKey":""},{"rm":13,"code":"209638","name":"GOMPA MOHAN KANAKA SAI","desg":"AM","hq":"VIZAG","doj":"2024-11-09","remarks":"Prom TM-AM July 2026","state":"HEALION - ANDHRA PRADESH","region":"HEALION - VIJAYWADA","am":"","isAM":true,"vac":false,"amKey":"","myKey":"209638"},{"rm":13,"code":"210341","name":"SHAIK RAHAMAN","desg":"PTM","hq":"GUNTUR","doj":"2026-04-06","remarks":"","state":"HEALION - ANDHRA PRADESH","region":"HEALION - VIJAYWADA","am":"GOMPA MOHAN KANAKA SAI","isAM":false,"vac":false,"amKey":"209638"},{"rm":13,"code":"","name":"Vacant","desg":"Vacant","hq":"NELLORE","doj":"","remarks":"Vacant Aug 2026","state":"HEALION - ANDHRA PRADESH","region":"HEALION - VIJAYWADA","am":"GOMPA MOHAN KANAKA SAI","isAM":false,"vac":true,"amKey":"209638"},{"rm":13,"code":"210633","name":"VADDE BHARATH","desg":"PTM","hq":"KURNOOL","doj":"2026-10-05","remarks":"","state":"HEALION - ANDHRA PRADESH","region":"HEALION - VIJAYWADA","am":"GOMPA MOHAN KANAKA SAI","isAM":false,"vac":false,"amKey":"209638"},{"rm":13,"code":"210600","name":"PENDYALA SAI MANOJ","desg":"PTM","hq":"RAJAMUNDRY","doj":"2026-09-16","remarks":"","state":"HEALION - ANDHRA PRADESH","region":"HEALION - VIJAYWADA","am":"GOMPA MOHAN KANAKA SAI","isAM":false,"vac":false,"amKey":"209638"},{"rm":13,"code":"","name":"Vacant","desg":"Vacant","hq":"VIJAYAWADA","doj":"","remarks":"Vacant Oct 2026","state":"HEALION - ANDHRA PRADESH","region":"HEALION - VIJAYWADA","am":"GOMPA MOHAN KANAKA SAI","isAM":false,"vac":true,"amKey":"209638"},{"rm":13,"code":"","name":"Vacant","desg":"Vacant","hq":"VIZAG","doj":"","remarks":"Vacant-July 2026","state":"HEALION - ANDHRA PRADESH","region":"HEALION - VIJAYWADA","am":"GOMPA MOHAN KANAKA SAI","isAM":false,"vac":true,"amKey":"209638"},{"rm":15,"code":"209622","name":"AMARESHA A","desg":"AM","hq":"BANGALORE","doj":"2024-10-14","remarks":"Prom TM-AM Feb 2026","state":"HEALION - KARNATAKA","region":"HEALION - BANGALORE","am":"","isAM":true,"vac":false,"amKey":"","myKey":"209622"},{"rm":15,"code":"210269","name":"M BHARATH","desg":"TM","hq":"BANGALORE","doj":"2026-03-09","remarks":"","state":"HEALION - KARNATAKA","region":"HEALION - BANGALORE","am":"AMARESHA A","isAM":false,"vac":false,"amKey":"209622"},{"rm":15,"code":"209729","name":"DHANUSH T","desg":"TM","hq":"BANGALORE","doj":"2025-02-10","remarks":"","state":"HEALION - KARNATAKA","region":"HEALION - BANGALORE","am":"AMARESHA A","isAM":false,"vac":false,"amKey":"209622"},{"rm":15,"code":"210399","name":"R RAGHU","desg":"PTM","hq":"BANGALORE","doj":"2026-05-12","remarks":"","state":"HEALION - KARNATAKA","region":"HEALION - BANGALORE","am":"AMARESHA A","isAM":false,"vac":false,"amKey":"209622"},{"rm":15,"code":"","name":"Vacant","desg":"Vacant","hq":"BANGALORE","doj":"","remarks":"Vacant Aug 2026","state":"HEALION - KARNATAKA","region":"HEALION - BANGALORE","am":"AMARESHA A","isAM":false,"vac":true,"amKey":"209622"},{"rm":15,"code":"","name":"Vacant","desg":"Vacant","hq":"BANGALORE","doj":"","remarks":"Vacant-Oct 2025","state":"HEALION - KARNATAKA","region":"HEALION - BANGALORE","am":"AMARESHA A","isAM":false,"vac":true,"amKey":"209622"},{"rm":15,"code":"","name":"Vacant","desg":"V-AM","hq":"HUBLI","doj":"","remarks":"Vacant Oct 2026","state":"HEALION - KARNATAKA","region":"HEALION - BANGALORE","am":"","isAM":true,"vac":true,"amKey":"","myKey":"V126"},{"rm":15,"code":"210342","name":"MAHMADYASHIN ALLABHAKSH MUNAVALLI","desg":"PTM","hq":"HUBLI","doj":"2026-04-06","remarks":"","state":"HEALION - KARNATAKA","region":"HEALION - BANGALORE","am":"Vacant","isAM":false,"vac":false,"amKey":"V126"},{"rm":15,"code":"210474","name":"DNYANESHWAR GOPAL MENASE","desg":"PTM","hq":"BELGAUM","doj":"2026-06-15","remarks":"Rejoin","state":"HEALION - KARNATAKA","region":"HEALION - BANGALORE","am":"Vacant","isAM":false,"vac":false,"amKey":"V126"},{"rm":15,"code":"210498","name":"SHREE GANESH","desg":"PTM","hq":"GULBARGA","doj":"2026-07-06","remarks":"","state":"HEALION - KARNATAKA","region":"HEALION - BANGALORE","am":"Vacant","isAM":false,"vac":false,"amKey":"V126"},{"rm":16,"code":"","name":"Vacant","desg":"Vacant","hq":"ERNAKULAM","doj":"","remarks":"Vacant Oct 2026","state":"HEALION - KERALA","region":"HEALION - COCHIN","am":"","isAM":false,"vac":true,"amKey":""},{"rm":16,"code":"210499","name":"LALISH P V","desg":"PTM","hq":"CALICUT","doj":"2026-07-06","remarks":"","state":"HEALION - KERALA","region":"HEALION - COCHIN","am":"","isAM":false,"vac":false,"amKey":""},{"rm":16,"code":"","name":"Vacant","desg":"Vacant","hq":"THRISSUR","doj":"","remarks":"Vacant Sept 2026","state":"HEALION - KERALA","region":"HEALION - COCHIN","am":"","isAM":false,"vac":true,"amKey":""},{"rm":16,"code":"210172","name":"MUHAMMAD AMEEN N","desg":"PTM","hq":"TRIVANDRUM","doj":"2026-01-05","remarks":"","state":"HEALION - KERALA","region":"HEALION - COCHIN","am":"","isAM":false,"vac":false,"amKey":""}]};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tc=s=>String(s||'').toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase());
+const fd=d=>d?d.split('-').reverse().join('-'):'—';
+const today=()=>new Date().toISOString().slice(0,10);
+let tt;const toast=(m,ok)=>{const t=$('#toast');t.textContent=m;t.classList.toggle('ok',!!ok);t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
+
+const EMP=DATA.emps.map((e,i)=>({...e,id:i}));
+const RMS=DATA.rms,LEAD=DATA.leaders;
+const DIVS=['HEALION'];
+/* Sales HQ tree: state -> office -> HQs (built from the Excel) */
+const TREE={};EMP.forEach(e=>{if(e.state&&e.region&&e.hq)((TREE[e.state]=TREE[e.state]||{})[e.region]=TREE[e.state][e.region]||new Set()).add(e.hq)});
+Object.values(TREE).forEach(o=>Object.keys(o).forEach(k=>o[k]=[...o[k]].sort()));
+const hqsOfState=s=>[...new Set(Object.values(TREE[s]||{}).flat())].sort();
+
+/* saved mappings (kept in this browser) */
+const KEY='helion_saleshq_v1';let saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
+const mk=e=>e.code||('V'+e.id);
+
+const leadBy=n=>LEAD.find(l=>l.name.toUpperCase()===String(n||'').toUpperCase()&&!l.vac);
+const rmLabel=n=>n.name.startsWith('No RM')?`No RM · ${tc(n.hq)}`:(n.name==='Vacant'?`Vacant RM · ${tc(n.hq)}`:`${tc(n.name)} · ${tc(n.hq)}`);
+const SMp=LEAD.find(l=>l.desg==='SM'&&!l.vac),DGMp=LEAD.find(l=>l.desg==='DGM-SLS');
+/* levels above the selected team; null = vacant / not in structure */
+function ups(){
+  const z=rm&&rm.zm&&rm.zm!=='VACANT'?rm.zm:null,zl=z&&leadBy(z);
+  return{rm:rm&&!rm.vac?{n:tc(rm.name),r:'RM'}:null,
+    zm:z?{n:tc(z),r:zl?zl.desg:'ZM'}:null,
+    sm:SMp&&(!z||SMp.name.toUpperCase()!==z.toUpperCase())?{n:tc(SMp.name),r:'SM'}:null,
+    dgm:DGMp?{n:tc(DGMp.name),r:'DGM'}:null}}
+/* nearest filled manager above a position; skips vacant levels */
+function repTo(e,head){
+  const u=ups(),L=[];
+  if(!e.isAM&&head)L.push(head.vac?{r:'AM'}:{n:tc(head.name),r:'AM'});
+  L.push(u.rm||{r:'RM'});L.push(u.zm||{r:'ZM'});
+  if(u.sm)L.push(u.sm);if(u.dgm)L.push(u.dgm);
+  const i=L.findIndex(x=>x.n);return{t:L[i],skip:L.slice(0,i).map(x=>x.r)}}
+const above=()=>{const u=ups();return u.zm||u.sm||u.dgm};
+let div='',zm=null,rm=null,filter='';
+
+const fill=(sel,ph,opts)=>{sel.innerHTML=`<option value="">${ph}</option>`+opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')};
+fill($('#selDiv'),'Select division',DIVS.map(d=>[d,d]));
+
+$('#selDiv').onchange=e=>{div=e.target.value;zm=null;rm=null;
+  const z=[...new Set(RMS.map(r=>r.zm).filter(Boolean))];
+  fill($('#selZm'),'Select Zonal / Sales Manager',div?z.map(v=>{const l=leadBy(v);return[v,v==='VACANT'?'Vacant ZM (RMs report to SM / DGM)':`${tc(v)}${l?' · '+l.desg:''}`]}):[]);
+  $('#selZm').disabled=!div;fill($('#selRm'),'Select Regional Manager',[]);$('#selRm').disabled=true;render()};
+$('#selZm').onchange=e=>{zm=e.target.value||null;rm=null;
+  fill($('#selRm'),'Select Regional Manager',zm?RMS.filter(r=>r.zm===zm).map(r=>[r.id,rmLabel(r)]):[]);
+  $('#selRm').disabled=!zm;render()};
+$('#selRm').onchange=e=>{rm=e.target.value?RMS.find(r=>r.id==e.target.value):null;filter='';$('#q').value='';render()};
+
+function node(role,name,meta,cls){return `<div class="nd ${cls||''}"><b>${role}</b><span>${esc(name)}</span><small>${esc(meta||'')}</small></div>`}
+function renderChain(){
+  $('#chainCard').hidden=!div;if(!div)return;
+  const vp=LEAD.find(l=>l.desg==='V-VP_SLS'),dgm=LEAD.find(l=>l.desg==='DGM-SLS'),zl=zm&&leadBy(zm);
+  const team=rm?EMP.filter(e=>e.rm===rm.id):[],am=team.filter(e=>e.isAM),fld=team.filter(e=>!e.isAM);
+  const h=[];
+  h.push(node('VP',vp?.vac?'Vacant':tc(vp?.name),vp?.vac?'DGM is the top position':(vp?.remarks||''),vp?.vac?'vac':''));
+  h.push(node('DGM',dgm?tc(dgm.name):'—',dgm?`Code ${dgm.code} · ${tc(dgm.hq)}`:'',''));
+  h.push(zm?(zm==='VACANT'?node('SM / ZM','Vacant',`RMs report to ${(ups().sm||ups().dgm).r} ${(ups().sm||ups().dgm).n}`,'vac'):node(zl?zl.desg:'SM / ZM',tc(zm),zl?`Code ${zl.code} · ${tc(zl.hq)}`:'','')):node('SM / ZM','Select manager','','wait'));
+  h.push(rm?(rm.vac?node('RM',rm.name.startsWith('No RM')?'No RM':'Vacant',`AMs report to ${above().r} ${above().n}`+(rm.remarks?' · '+rm.remarks:''),'vac'):node('RM',tc(rm.name),`Code ${rm.code||'—'} · ${tc(rm.hq)}`,'')):node('RM','Select RM','','wait'));
+  h.push(rm?node('AM',`${am.length} AM position${am.length===1?'':'s'}`,`${am.filter(a=>a.vac).length} vacant`,''):node('AM','—','','wait'));
+  h.push(rm?node('TM · PTM',`${fld.length} field position${fld.length===1?'':'s'}`,`${fld.filter(a=>a.vac).length} vacant`,''):node('TM · PTM','—','','wait'));
+  $('#chain').innerHTML=h.join('');
+}
+
+function groups(team){
+  const g=[{head:null,rows:[]}],byKey={};
+  team.forEach(e=>{
+    if(e.isAM){const x={head:e,rows:[]};g.push(x);byKey[e.myKey]=x}
+    else (e.amKey&&byKey[e.amKey]?byKey[e.amKey]:g[0]).rows.push(e)});
+  return g.filter(x=>x.head||x.rows.length)}
+const match=e=>!filter||(e.code+' '+e.name+' '+e.hq+' '+e.desg).toLowerCase().includes(filter);
+function hqCell(e){const s=saved[mk(e)];if(!s)return'<span class="nm">Not mapped</span>';
+  return `<span class="tg pr" title="Primary">${esc(s.primary)}</span>${s.secondary.map(h=>`<span class="tg">${esc(h)}</span>`).join('')}<span class="rem">${esc(tc(s.office.replace('HEALION - ','')))} · from ${fd(s.from)}</span>`}
+function repCell(e,head){const{t,skip}=repTo(e,head);
+  return `${esc(t.n)} <span class="nm">(${t.r})</span>${skip.length?`<span class="rem vt">${skip.join(', ')} vacant &rarr; skip-level</span>`:''}`}
+function row(e,head){const s=saved[mk(e)];
+  return `<tr><td>${esc(e.code||'—')}</td><td>${e.vac?'<span class="vt">Vacant</span>':esc(tc(e.name))}${e.remarks?`<span class="rem">${esc(e.remarks)}</span>`:''}</td>
+  <td><span class="role ${e.isAM?'am':''}">${esc(e.desg)}</span></td><td>${esc(e.hq||'—')}</td><td>${repCell(e,head)}</td><td>${hqCell(e)}</td>
+  <td><button class="btn sm ${s?'':'p'}" data-id="${e.id}" type="button">${s?'Edit':'Map HQ'}</button></td></tr>`}
+function renderTeam(){
+  $('#empty').hidden=!!rm;$('#teamCard').hidden=!rm;if(!rm)return;
+  const team=EMP.filter(e=>e.rm===rm.id),mapped=team.filter(e=>saved[mk(e)]).length;
+  $('#teamT').textContent=`${rmLabel(rm)} · team`;
+  $('#pTotal').textContent=`${team.length} positions`;$('#pVac').textContent=`${team.filter(e=>e.vac).length} vacant`;$('#pMap').textContent=`${mapped} of ${team.length} mapped`;
+  let out='';
+  groups(team).forEach(g=>{
+    const rows=g.rows.filter(match),showHead=g.head&&(match(g.head)||rows.length);
+    if(!g.head&&rows.length)out+=`<tr class="g d"><td colspan="7">Reports directly to RM</td></tr>`+rows.map(r=>row(r,null)).join('');
+    else if(showHead){out+=row(g.head,null).replace('<tr>','<tr class="g">')+rows.map(r=>row(r,g.head)).join('')}
+  });
+  $('#tb').innerHTML=out||'<tr><td colspan="7" class="nm" style="padding:18px">No match found</td></tr>';
+}
+function render(){renderChain();renderTeam()}
+$('#q').oninput=e=>{filter=e.target.value.trim().toLowerCase();renderTeam()};
+$('#tb').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)openMap(EMP[b.dataset.id])};
+
+/* bulk default */
+$('#bulk').onclick=()=>{let n=0;EMP.filter(e=>e.rm===rm.id&&!saved[mk(e)]&&e.hq&&e.state).forEach(e=>{
+  saved[mk(e)]={state:e.state,office:e.region,primary:e.hq,secondary:[],from:today(),why:'Default: current H.Q.'};n++});
+  persist();renderTeam();toast(n?`${n} position${n>1?'s':''} mapped to current H.Q.`:'Nothing pending',!!n)};
+
+/* mapping dialog */
+const dlg=$('#dlg');let curE=null;
+const opts=(sel,list,v)=>{sel.innerHTML=list.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')};
+function drawSec(sel){const p=$('#mPrim').value;
+  $('#mSec').innerHTML=hqsOfState($('#mState').value).filter(h=>h!==p).map(h=>`<label class="chip"><input type="checkbox" value="${esc(h)}"${sel.includes(h)?' checked':''}><span>${esc(h)}</span></label>`).join('')||'<span class="nm">No other HQs</span>';sum()}
+function sum(){const n=secNow().length;$('#dSum').innerHTML=`Primary <b>${esc($('#mPrim').value||'—')}</b> &middot; ${n} secondary`}
+const secNow=()=>[...$('#mSec').querySelectorAll('input:checked')].map(i=>i.value);
+function openMap(e){
+  curE=e;const s=saved[mk(e)]||{state:e.state,office:e.region,primary:e.hq,secondary:[],from:today(),why:''};
+  const nm=e.vac?'Vacant position':tc(e.name),av=$('#dAv');av.textContent=e.vac?'V':nm.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('');av.classList.toggle('v',e.vac);
+  $('#dT').textContent=nm;$('#dM').innerHTML=`<span class="role ${e.isAM?'am':''}">${esc(e.desg)}</span><span>Code ${esc(e.code||'—')}</span><span>Current H.Q. ${esc(e.hq||'—')}</span>`;
+  opts($('#mState'),Object.keys(TREE),s.state);opts($('#mOff'),Object.keys(TREE[$('#mState').value]||{}),s.office);
+  opts($('#mPrim'),(TREE[$('#mState').value]||{})[$('#mOff').value]||[],s.primary);drawSec(s.secondary);
+  $('#mFrom').value=s.from;$('#mWhy').value=s.why;clearErr();dlg.showModal()}
+$('#mState').onchange=()=>{const o=Object.keys(TREE[$('#mState').value]);opts($('#mOff'),o);$('#mOff').onchange()};
+$('#mOff').onchange=()=>{opts($('#mPrim'),TREE[$('#mState').value][$('#mOff').value]||[]);drawSec([])};
+$('#mPrim').onchange=()=>drawSec(secNow());
+$('#mSec').onchange=sum;
+$('#secClr').onclick=()=>{drawSec([])};
+$('#dX').onclick=$('#dC').onclick=()=>dlg.close();
+function clearErr(){dlg.querySelectorAll('.err').forEach(w=>{w.classList.remove('err');w.querySelectorAll('.ferr').forEach(x=>x.remove())})}
+$('#f').onsubmit=ev=>{ev.preventDefault();clearErr();
+  const d={state:$('#mState').value,office:$('#mOff').value,primary:$('#mPrim').value,secondary:secNow(),from:$('#mFrom').value,why:$('#mWhy').value.trim()};
+  let bad=0;const need=(ok,id,m)=>{if(ok)return;bad++;const w=$(id);w.classList.add('err');const s=document.createElement('div');s.className='ferr';s.textContent='! '+m;w.appendChild(s)};
+  need(d.primary,'#wPrim','Select one Primary Sales HQ');need(d.from,'#wFrom','Select the effective date');need(d.why,'#wWhy','Enter the reason');
+  if(bad)return;
+  saved[mk(curE)]=d;persist();dlg.close();renderTeam();toast(`Mapping saved for ${curE.vac?'vacant position':tc(curE.name)}`,true)};
+
+/* export */
+$('#exp').onclick=()=>{
+  const z=rm.zm==='VACANT'?'Vacant':tc(rm.zm),head=['Code','Name','Role','Division','SM/ZM','RM','Reports to','Sales state','Sales office','Primary Sales HQ','Secondary Sales HQs','Effective from','Reason'];
+  const hm={};groups(EMP.filter(e=>e.rm===rm.id)).forEach(g=>g.rows.forEach(r=>hm[r.id]=g.head));
+  const lines=EMP.filter(e=>e.rm===rm.id).map(e=>{const s=saved[mk(e)]||{},{t,skip}=repTo(e,hm[e.id]);
+    return [e.code,e.vac?'Vacant':tc(e.name),e.desg,div,z,rm.name==='Vacant'?'Vacant':tc(rm.name),`${t.n} (${t.r})${skip.length?' - '+skip.join(', ')+' vacant':''}`,s.state,s.office,s.primary,(s.secondary||[]).join('; '),s.from,s.why].map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[head.join(','),...lines].join('\n')],{type:'text/csv'}));
+  a.download=`sales_hq_${(rm.hq||'rm').toLowerCase().replace(/\W+/g,'_')}.csv`;a.click();URL.revokeObjectURL(a.href)};
+render();
+</script>
+</body>
+</html>
